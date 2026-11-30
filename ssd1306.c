@@ -3,6 +3,7 @@
 MIT License
 
 Copyright (c) 2021 David Schramm
+Copyright (c) 2021 Subarashii
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -174,6 +175,28 @@ void ssd1306_draw_line(ssd1306_t *p, int32_t x1, int32_t y1, int32_t x2, int32_t
     }
 }
 
+void ssd1306_clear_line(ssd1306_t *p, int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
+    if(x1>x2) {
+        swap(&x1, &x2);
+        swap(&y1, &y2);
+    }
+
+    if(x1==x2) {
+        if(y1>y2)
+            swap(&y1, &y2);
+        for(int32_t i=y1; i<=y2; ++i)
+            ssd1306_clear_pixel(p, x1, i);
+        return;
+    }
+
+    float m=(float) (y2-y1) / (float) (x2-x1);
+
+    for(int32_t i=x1; i<=x2; ++i) {
+        float y=m*(float) (i-x1)+(float) y1;
+        ssd1306_clear_pixel(p, i, (uint32_t) y);
+    }
+}
+
 void ssd1306_clear_square(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t width, uint32_t height) {
     for(uint32_t i=0; i<width; ++i)
         for(uint32_t j=0; j<height; ++j)
@@ -213,9 +236,35 @@ void ssd1306_draw_char_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t 
     }
 }
 
+void ssd1306_clear_char_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, char c) {
+    if(c<font[3]||c>font[4])
+        return;
+
+    uint32_t parts_per_line=(font[0]>>3)+((font[0]&7)>0);
+    for(uint8_t w=0; w<font[1]; ++w) { // width
+        uint32_t pp=(c-font[3])*font[1]*parts_per_line+w*parts_per_line+5;
+        for(uint32_t lp=0; lp<parts_per_line; ++lp) {
+            uint8_t line=font[pp];
+
+            for(int8_t j=0; j<8; ++j, line>>=1) {
+                if(line & 1)
+                    ssd1306_clear_square(p, x+w*scale, y+((lp<<3)+j)*scale, scale, scale);
+            }
+
+            ++pp;
+        }
+    }
+}
+
 void ssd1306_draw_string_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, const char *s) {
     for(int32_t x_n=x; *s; x_n+=(font[1]+font[2])*scale) {
         ssd1306_draw_char_with_font(p, x_n, y, scale, font, *(s++));
+    }
+}
+
+void ssd1306_clear_string_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, const char *s) {
+    for(int32_t x_n=x; *s; x_n+=(font[1]+font[2])*scale) {
+        ssd1306_clear_char_with_font(p, x_n, y, scale, font, *(s++));
     }
 }
 
@@ -223,8 +272,17 @@ void ssd1306_draw_char(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, cha
     ssd1306_draw_char_with_font(p, x, y, scale, font_8x5, c);
 }
 
+void ssd1306_clear_char(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, char c) {
+    ssd1306_clear_char_with_font(p, x, y, scale, font_8x5, c);
+}
+
 void ssd1306_draw_string(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const char *s) {
     ssd1306_draw_string_with_font(p, x, y, scale, font_8x5, s);
+}
+
+
+void ssd1306_clear_string(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const char *s) {
+    ssd1306_clear_string_with_font(p, x, y, scale, font_8x5, s);
 }
 
 static inline uint32_t ssd1306_bmp_get_val(const uint8_t *data, const size_t offset, uint8_t size) {

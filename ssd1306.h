@@ -2,6 +2,7 @@
 MIT License
 
 Copyright (c) 2021 David Schramm
+Copyright (c) 2021 Subarashii
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -173,6 +174,17 @@ void ssd1306_draw_pixel(ssd1306_t *p, uint32_t x, uint32_t y);
 void ssd1306_draw_line(ssd1306_t *p, int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 
 /**
+	@brief clear line on buffer
+
+	@param[in] p : instance of display
+	@param[in] x1 : x position of starting point
+	@param[in] y1 : y position of starting point
+	@param[in] x2 : x position of end point
+	@param[in] y2 : y position of end point
+*/
+void ssd1306_clear_line(ssd1306_t *p, int32_t x1, int32_t y1, int32_t x2, int32_t y2);
+
+/**
 	@brief clear square at given position with given size
 
 	@param[in] p : instance of display
@@ -238,6 +250,18 @@ void ssd1306_bmp_show_image(ssd1306_t *p, const uint8_t *data, const long size);
 void ssd1306_draw_char_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, char c);
 
 /**
+	@brief clear char with given font
+
+	@param[in] p : instance of display
+	@param[in] x : x starting position of char
+	@param[in] y : y starting position of char
+	@param[in] scale : scale font to n times of original size (default should be 1)
+	@param[in] font : pointer to font
+	@param[in] c : character to draw
+*/
+void ssd1306_clear_char_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, char c);
+
+/**
 	@brief draw char with builtin font
 
 	@param[in] p : instance of display
@@ -247,6 +271,17 @@ void ssd1306_draw_char_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t 
 	@param[in] c : character to draw
 */
 void ssd1306_draw_char(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, char c);
+
+/**
+	@brief clear char with builtin font
+
+	@param[in] p : instance of display
+	@param[in] x : x starting position of char
+	@param[in] y : y starting position of char
+	@param[in] scale : scale font to n times of original size (default should be 1)
+	@param[in] c : character to draw
+*/
+void ssd1306_clear_char(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, char c);
 
 /**
 	@brief draw string with given font
@@ -261,6 +296,18 @@ void ssd1306_draw_char(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, cha
 void ssd1306_draw_string_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, const char *s );
 
 /**
+	@brief clear string with given font
+
+	@param[in] p : instance of display
+	@param[in] x : x starting position of text
+	@param[in] y : y starting position of text
+	@param[in] scale : scale font to n times of original size (default should be 1)
+	@param[in] font : pointer to font
+	@param[in] s : text to draw
+*/
+void ssd1306_clear_string_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const uint8_t *font, const char *s );
+
+/**
 	@brief draw string with builtin font
 
 	@param[in] p : instance of display
@@ -270,5 +317,16 @@ void ssd1306_draw_string_with_font(ssd1306_t *p, uint32_t x, uint32_t y, uint32_
 	@param[in] s : text to draw
 */
 void ssd1306_draw_string(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const char *s);
+
+/**
+	@brief clear string with builtin font
+
+	@param[in] p : instance of display
+	@param[in] x : x starting position of text
+	@param[in] y : y starting position of text
+	@param[in] scale : scale font to n times of original size (default should be 1)
+	@param[in] s : text to draw
+*/
+void ssd1306_clear_string(ssd1306_t *p, uint32_t x, uint32_t y, uint32_t scale, const char *s);
 
 #endif
